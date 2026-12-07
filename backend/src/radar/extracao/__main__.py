@@ -1,7 +1,11 @@
-"""Extrai o texto dos PDFs em ``data/raw`` para ``data/extraido`` (um .txt por edição).
+"""Extrai o texto dos PDFs em ``data/raw`` para ``data/extraido``.
 
-No .txt, cada página começa com ``=== página N ===`` e linhas candidatas a título
-(negrito + caixa alta) recebem o prefixo ``## `` para facilitar a inspeção visual.
+Para cada edição são gravados dois arquivos:
+
+- ``.txt``: cada página começa com ``=== página N ===`` e as linhas candidatas a título
+  (negrito + caixa alta) recebem o prefixo ``## ``. É a entrada da segmentação em atos.
+- ``.json``: metadados — nº da edição (lido do cabeçalho), total de páginas, páginas ilegíveis
+  e linhas de cabeçalho removidas.
 
     uv run python -m radar.extracao             # todos os PDFs
     uv run python -m radar.extracao --limite 3
@@ -10,6 +14,7 @@ No .txt, cada página começa com ``=== página N ===`` e linhas candidatas a t�
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 from radar import config
@@ -42,6 +47,16 @@ def main(argv: list[str] | None = None) -> int:
                 for linha in pagina.linhas
             )
         saida.write_text("\n".join(partes) + "\n", encoding="utf-8")
+        metadados = {
+            "arquivo_pdf": pdf.relative_to(origem).as_posix(),
+            "numero": ext.numero,
+            "paginas": len(ext.paginas),
+            "paginas_ilegiveis": ext.paginas_ilegiveis,
+            "linhas_removidas": ext.linhas_removidas,
+        }
+        saida.with_suffix(".json").write_text(
+            json.dumps(metadados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
         titulos = sum(1 for linha in ext.linhas if eh_titulo_candidato(linha))
         tot_pag += len(ext.paginas)
         tot_linhas += len(ext.linhas)

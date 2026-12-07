@@ -61,3 +61,11 @@ def test_detecta_titulos_em_negrito_e_caixa_alta(extracao: Extracao) -> None:
     titulos = [linha.texto for linha in extracao.linhas if eh_titulo_candidato(linha)]
     assert "EXTRATO DE TERMO ADITIVO" in titulos
     assert "EXTRATO DE DECISÃO Nº 151/2026" in titulos
+
+
+def test_numero_da_edicao_vem_do_cabecalho(extracao: Extracao) -> None:
+    assert extracao.numero == 3191
+
+
+def test_edicao_sem_paginas_ilegiveis(extracao: Extracao) -> None:
+    assert extracao.paginas_ilegiveis == []
