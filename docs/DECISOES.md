@@ -65,3 +65,20 @@ Registro das decisões do projeto e do porquê de cada uma. Formato curto: conte
 
 - **Decisão:** texto normalizado (dígitos → `#`) que se repete em ≥ metade das páginas, na mesma altura (±4 pt), nos 7,5% de cima ou 6% de baixo; mais número de página e o padrão conhecido do cabeçalho (necessário na página 1, onde ele fica sob o logotipo).
 - **Por quê das faixas estreitas:** com 20%, "EXTRATO DE TERMO ADITIVO" foi removido por engano — dois atos começavam na mesma altura nas páginas 2 e 4.
+
+## D011 — PyMuPDF como biblioteca principal; pdfplumber fica só como comparação
+
+- **Contexto:** as duas bibliotecas passaram pelo mesmo pipeline (limpeza + XY-cut) nas 20 edições; muda só o leitor. Números em `docs/viabilidade.md`.
+- **Decisão:** PyMuPDF.
+- **Por quê:**
+  - é ~8× mais rápido na leitura (0,072 s × 0,574 s por página);
+  - nas edições com texto bom, o conteúdo é praticamente o mesmo (diferenças de 1–2% são tokenização da pontuação e um cabeçalho que o meu adaptador do pdfplumber partiu);
+  - o pdfplumber não resolve nenhum dos dois problemas reais encontrados: fontes sem ToUnicode (ele devolve `(cid:N)`) e tabelas sem grade (nenhuma das duas extrai linha a linha com a configuração padrão).
+- **O que o pdfplumber faria melhor:** o modelo dele (caracteres + `extract_words` + depuração visual) é mais transparente para tabelas. Se as tabelas virarem prioridade, reavaliar.
+
+## D012 — Detectar páginas com texto mal decodificado em vez de confiar na premissa "PDF com texto"
+
+- **Contexto:** 31 de 185 páginas com texto (16,8%), em 6 das 20 edições, têm fontes embutidas sem mapeamento Unicode correto. Visualmente a página está perfeita; o texto extraído sai trocado (`V]^]paVS` = "DEFERIDA"; dígitos também).
+- **Decisão:** heurística por palavra (`qualidade.py`) marca a página como ilegível se mais de 5% das palavras forem suspeitas. O limiar veio da distribuição real, que é bimodal: 154 páginas < 1%, nenhuma entre 1% e 10%, 31 páginas ≥ 10%.
+- **Próximo passo (a decidir):** OCR (Tesseract, `por`) só nas páginas marcadas, ou reconstruir o mapeamento das fontes. Sem isso, essas páginas não entram na busca.
+- **Limitação:** a heurística mede a página, não o trecho; e um embaralhamento só com letras (sem símbolos) pode escapar.

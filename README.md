@@ -2,7 +2,7 @@
 
 > O Diário Oficial de Montes Claros sai todo dia em PDF de 3 colunas, sem busca decente. Este projeto coleta cada edição, separa os atos (licitações, contratos, nomeações, decretos…) e permite buscar e receber alertas sobre eles.
 
-**Status:** Marco 0 — teste de viabilidade (em andamento). Ainda não há site no ar.
+**Status:** Marco 0 (viabilidade) concluído — ver [docs/viabilidade.md](docs/viabilidade.md). Ainda não há site no ar.
 
 ## Arquitetura (planejada)
 
@@ -31,7 +31,16 @@ uv run pytest                 # testes
 
 ## Métricas
 
-Ainda não há métricas. Elas entram aqui quando forem medidas — os números serão os reais, mesmo que ruins.
+Números reais do Marco 0 (20 edições, 186 páginas). Detalhes em [docs/viabilidade.md](docs/viabilidade.md).
+
+| Métrica | Valor |
+|---|---|
+| Extração (PyMuPDF + ordem de leitura) | 0,078 s por página |
+| Páginas com camada de texto quebrada (fontes sem Unicode) | 31 de 185 (16,8%) — ainda **não** recuperadas |
+| Páginas só com imagem escaneada | 1 de 186 |
+| PyMuPDF × pdfplumber, texto em comum (edições limpas) | 99,1% em média; PyMuPDF ~8× mais rápido |
+
+Segmentação em atos e acurácia da IA: ainda não medidas (Marcos 1 e 4).
 
 ## Decisões técnicas
 
