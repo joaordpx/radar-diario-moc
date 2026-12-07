@@ -1,0 +1,58 @@
+[project]
+name = "radar"
+version = "0.1.0"
+description = "Coleta, extração e busca dos atos do Diário Oficial Eletrônico de Montes Claros (MG)"
+readme = "README.md"
+authors = [{ name = "João Pedro Rodrigues" }]
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "B",       # bugbear
+    "UP",      # pyupgrade
+    "SIM",     # simplify
+    "RUF",     # regras do próprio ruff
+    "PTH",     # pathlib em vez de os.path
+    "N",       # nomes (pep8-naming)
+]
+# RUF001-003: o projeto é em português; caracteres como "º" e "–" são legítimos.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["radar"]
+
+[[tool.mypy.overrides]]
+module = ["fitz", "fitz.*", "pymupdf", "pymupdf.*", "pdfplumber", "pdfplumber.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "rede: teste que acessa a internet (desligado por padrão no CI)",
+]
