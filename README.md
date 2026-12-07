@@ -46,52 +46,6 @@ estão em [`docs/viabilidade.md`](docs/viabilidade.md).
 | Texto igual entre PyMuPDF e pdfplumber (edições sem páginas ilegíveis) | 99,1% em média |
 | Testes automatizados | 61 |
 
-## A premissa que não se confirmou
-
-O plano partia de que o PDF é digital, com texto extraível, e não precisaria de OCR. Isso vale
-para a maior parte das páginas, mas não para todas.
-
-Em 6 das 20 edições, algumas páginas têm fontes embutidas **sem o mapeamento para Unicode**. O
-PDF desenha as letras certas, e a página aparece perfeita na tela. Só que o texto extraído sai
-trocado:
-
-| Na tela | PyMuPDF extrai | pdfplumber extrai |
-|---|---|---|
-| DEFERIDA | `V]^]paVS` | `+(cid:25)4(cid:25).,+(cid:2)(cid:1)` |
-
-É uma substituição letra a letra (V=D, ]=E, ^=F, p=R...), e os números também saem trocados.
-Sem tratamento, essas páginas nunca apareceriam numa busca. Na edição de 28/11/2026, foram 14
-das 16 páginas, entre elas tabelas de candidatos de um processo seletivo.
-
-Para medir o tamanho do problema, escrevi um detector ([`qualidade.py`](backend/src/radar/extracao/qualidade.py))
-que marca palavras suspeitas: letras misturadas com símbolos, minúscula seguida de maiúscula ou
-códigos `(cid:N)`. A distribuição por página saiu bem separada:
-
-| Palavras suspeitas na página | Páginas |
-|---|---|
-| menos de 1% | 154 |
-| entre 1% e 10% | **0** |
-| 10% ou mais | 31 |
-
-Como não há nada no meio, o limiar de 5% separa os dois grupos sem ambiguidade. Conferi as
-páginas mais perto do limite à mão, e todas estavam de fato embaralhadas.
-
-## Outras coisas que os dados mostraram
-
-- **São 4 colunas, não 3.** Elas têm ~155 pt cada, e as margens mudam entre páginas pares e
-  ímpares. Algumas caixas, como tabelas e avisos, ocupam 2 colunas.
-- **A data da URL nem sempre é a data da edição.** Em 9 dos 1.492 links do índice, a data da
-  URL não bate com a do texto do link. Por exemplo, `.../2024/outubro/...-16112023` é a edição
-  de 16/10/2024. A data vem do texto.
-- **O link da edição não redireciona de verdade.** Ele responde com uma página HTML que troca de
-  endereço por JavaScript (`window.location`). A URL do PDF é lida de dentro dessa página.
-- **A pausa entre downloads estava errada na primeira versão.** Ela contava a partir do início
-  da requisição anterior. Como o índice leva ~5 s para baixar, a requisição seguinte saía 0,3 s
-  depois. O log da coleta real mostrou isso, e agora a pausa conta a partir do fim da resposta.
-- **Uma regra de limpeza apagava títulos de atos.** Dois atos começavam na mesma altura nas
-  páginas 2 e 4, e a regra os tratou como cabeçalho repetido. O teste com um PDF real pegou o
-  erro. Agora só textos repetidos na faixa estreita do topo e do rodapé contam como cabeçalho.
-
 ## Como funciona
 
 ```
@@ -122,22 +76,6 @@ páginas mais perto do limite à mão, e todas estavam de fato embaralhadas.
       → [PostgreSQL] → [IA: tipo, resumo, valor, órgão, CNPJ — com avaliação medida]
       → [API FastAPI] → [site React + TypeScript]  → [alertas por e-mail/Telegram]
 ```
-
-## PyMuPDF ou pdfplumber?
-
-As duas bibliotecas passaram pelo mesmo pipeline de limpeza e ordem de leitura. Só mudou quem
-lê o PDF.
-
-| | PyMuPDF | pdfplumber |
-|---|---|---|
-| Leitura por página | **0,072 s** | 0,574 s (~8× mais lento) |
-| Fontes sem Unicode | letras trocadas | códigos `(cid:N)` |
-| Tabela sem linhas de grade (17/11, pág. 4) | não separa as linhas | não acha a tabela |
-
-Nas 14 edições sem páginas ilegíveis, 99,1% das palavras saem iguais nas duas. A diferença vem
-da pontuação: o pdfplumber separa a vírgula quando a fonte muda no meio da palavra. Escolhi o
-PyMuPDF: o texto é praticamente o mesmo, ele é bem mais rápido, e o pdfplumber não resolve
-nenhum dos dois problemas reais.
 
 ## Como rodar
 
@@ -183,16 +121,6 @@ docker-compose.yml   PostgreSQL 16 para desenvolvimento
 
 As decisões técnicas, com as alternativas consideradas, estão em
 [`docs/DECISOES.md`](docs/DECISOES.md).
-
-## Limitações
-
-- **31 páginas ilegíveis** (16,8% das que têm texto) ficam fora da busca até eu tratar as
-  fontes sem Unicode.
-- **Tabelas sem linhas de grade** são lidas coluna por coluna (todas as placas, depois todas as
-  notificações), o que desfaz a correspondência entre os campos de uma mesma linha. Para a busca
-  por texto isso funciona, mas para extrair campos não.
-- **A ordem de leitura** tem teste automático em uma página real e foi conferida visualmente em
-  poucas outras. Ainda não sei a taxa de erro numa amostra maior.
 
 ## Fonte dos dados e coleta responsável
 
