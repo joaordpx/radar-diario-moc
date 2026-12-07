@@ -1,7 +1,8 @@
 # Radar do Diário Oficial de Montes Claros
 
 > O Diário Oficial de Montes Claros (MG) sai todo dia num PDF de 4 colunas, sem busca decente.
-> Este projeto baixa cada edição, separa os atos e vai permitir buscar e receber alertas sobre eles.
+> Este projeto baixa cada edição, separa os atos, guarda tudo num banco pesquisável e gera os
+> dados de um painel.
 
 [![CI](https://github.com/joaordpx/radar-diario-moc/actions/workflows/ci.yml/badge.svg)](https://github.com/joaordpx/radar-diario-moc/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python%203.12-3776AB?style=flat&logo=python&logoColor=white)
@@ -10,97 +11,189 @@
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=flat)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow?style=flat)
 
-O diário publica licitações, contratos com valores, nomeações, exonerações, decretos e editais
-da prefeitura. Quem precisa acompanhar isso (jornalistas, vereadores, fornecedores, escritórios
-de contabilidade e cidadãos) hoje abre o PDF do dia e lê tudo. A ideia é que cada ato vire um
-registro pesquisável, com tipo, órgão, valor e empresa, e que dê para receber um aviso quando
+O diário publica licitações, contratos, nomeações, exonerações, decretos e editais da
+prefeitura. Quem precisa acompanhar isso (jornalistas, vereadores, fornecedores, escritórios de
+contabilidade e cidadãos) hoje abre o PDF do dia e lê tudo. A ideia é que cada ato vire um
+registro pesquisável, com tipo, número, órgão e data, e que dê para receber um aviso quando
 aparecer, por exemplo, "pavimentação" ou o nome de um bairro.
 
-**Situação atual:** a coleta e a extração do texto funcionam e foram medidas em 20 edições reais.
-Ainda não há site no ar.
+**Painel no Tableau Public:** TODO (link entra aqui quando o painel for publicado).
+
+## O que já funciona e o que falta
+
+| Parte | Situação |
+|---|---|
+| Coleta das edições (pausa de 5 s, User-Agent identificado, manifesto com SHA-256) | feito |
+| Extração do texto em ordem de leitura, sem cabeçalhos e rodapés | feito |
+| Separação de cada edição em atos, com tipo, número, ano e órgão (por regras) | feito, com taxa de acerto medida |
+| PostgreSQL com migrações em SQL puro e carga idempotente | feito |
+| Busca em português, com e sem acento, com ranking, trecho e filtros (`radar buscar`) | feito |
+| Consultas do painel em `sql/` e exportação para CSV (`radar exportar`) | feito |
+| Valor dos contratos | ainda não extraído ([D017](docs/DECISOES.md)) |
+| Painel no Tableau Public | planejado |
+| Páginas com texto ilegível no PDF (recuperar por OCR) | planejado |
+| API (FastAPI) | planejado |
+| Site (React + TypeScript) | planejado |
+| Classificação temática e resumo por LLM, avaliados contra atos rotulados à mão | planejado |
+| Alertas por e-mail e Telegram | planejado |
+| Hospedagem na AWS | planejado |
 
 ## Tecnologias
 
-| Área | Tecnologias | Situação |
-|---|---|---|
-| Coleta e extração | Python 3.12, uv, httpx, selectolax, PyMuPDF (pdfplumber para comparação) | em uso |
-| Qualidade | pytest, ruff, mypy (strict), GitHub Actions | em uso |
-| Banco de dados | PostgreSQL 16 com busca textual em português (`tsvector`, `unaccent`), SQLAlchemy 2, Alembic | planejado |
-| API | FastAPI, Pydantic, documentação OpenAPI | planejado |
-| Site | React, TypeScript, Vite, Vitest | planejado |
-| IA | LLM via API com saída JSON validada por Pydantic, avaliada contra atos rotulados à mão | planejado |
-| Infraestrutura | Docker, docker compose, AWS (EC2, RDS, S3, IAM), HTTPS com Let's Encrypt | planejado |
-| Alertas | e-mail com confirmação de cadastro, bot do Telegram | planejado |
+| Área | Tecnologias |
+|---|---|
+| Coleta e extração | Python 3.12, uv, httpx, selectolax, PyMuPDF (pdfplumber para comparação) |
+| Banco e busca | PostgreSQL 16, psycopg 3, migrações em SQL puro, `tsvector` com `unaccent`, índice GIN |
+| Qualidade | pytest, ruff, mypy (strict), GitHub Actions com PostgreSQL em contêiner |
+| Ambiente | Docker, docker compose |
 
-## Resultados até agora
+## Resultados medidos
 
-Medidos em 20 edições (07/11 a 05/12/2026, 186 páginas). Os detalhes, edição por edição,
-estão em [`docs/viabilidade.md`](docs/viabilidade.md).
+Tudo abaixo vem de execuções sobre 20 edições reais (07/11 a 05/12/2026, 186 páginas).
+
+### Extração
+
+Detalhes, edição por edição, em [`docs/viabilidade.md`](docs/viabilidade.md).
 
 | Métrica | Valor |
 |---|---|
 | Tempo de extração (texto + limpeza + ordem de leitura) | 0,078 s por página |
 | Cabeçalhos e rodapés removidos | 724 linhas (~3,9 por página) |
-| Páginas com o texto do PDF ilegível | **31 de 185 (16,8%)**, ainda não recuperadas |
-| Páginas que são só uma imagem escaneada | 1 de 186 |
+| Páginas com o texto do PDF ilegível (fonte sem mapa de caracteres) | **32 de 186, em 7 edições**, ainda não recuperadas |
 | Texto igual entre PyMuPDF e pdfplumber (edições sem páginas ilegíveis) | 99,1% em média |
-| Testes automatizados | 61 |
 
-## Como funciona
+### Separação em atos
+
+As 20 edições viraram **482 atos**, sem nenhuma edição com falha na carga. Por órgão:
+Prefeitura 397, Câmara 43, MCTRANS 26, PREVMOC 12, ESURB 4. Os tipos mais comuns são
+licitação (72), aditivo (60), decreto (57), portaria (49) e resultado de licitação (40).
+
+Para medir o acerto, anotei à mão 12 páginas sorteadas (uma por edição, 50 atos) em
+[`avaliacao/segmentacao/rotulos.json`](avaliacao/segmentacao/rotulos.json). A primeira medição
+foi feita antes de qualquer ajuste. Depois corrigi as regras que a amostra apontou, então o
+segundo número é otimista: a mesma amostra mediu e guiou a correção ([D014](docs/DECISOES.md)).
+
+| Métrica | Antes do ajuste | Depois do ajuste |
+|---|---|---|
+| Precisão (atos encontrados que são atos de verdade) | 86% | 88% (46/52) |
+| Cobertura (atos anotados que foram encontrados) | 88% | 92% (46/50) |
+| Tipo certo | 89% | 100% (46/46) |
+| Número e ano certos | 84% (37/44) | 96% (44/46) |
+| Órgão certo | 100% | 100% (46/46) |
+
+Os erros que sobraram, por tipo:
+
+- **Atos grudados:** três contratos da ESURB não têm título próprio, só o nome da empresa em
+  texto normal ("ESURB – Empresa Municipal de Serviços…"), e ficaram dentro do ato anterior.
+- **Atos partidos:** itens de uma mesma publicação viraram atos separados: dois termos de
+  execução cultural de um extrato, a linha "PREGÃO Nº 36/2026" em negrito dentro de um extrato de contrato e dois anexos de um edital de
+  processo seletivo que repetem o título. Pela regra da anotação, cada publicação é um ato só.
+- **Colunas misturadas:** dois blocos de título em negrito, lado a lado, foram lidos
+  intercalados linha a linha. O termo de homologação saiu com o título
+  "NOS TERMOS DA LEI Nº 14.399/2022 (PNAB),", e conta ao mesmo tempo como não encontrado e
+  como encontrado a mais.
+- **Número não achado:** dois atos em que o número vem abaixo do título numa forma que as
+  regras não leem ("Acordo de Cooperação 02/2026", "Processo 489/2026").
+
+### Busca
+
+`radar buscar` usa a busca textual do PostgreSQL com as análises `portuguese` e sem acento no
+mesmo índice, título com peso maior que o corpo ([D018](docs/DECISOES.md)). Contagens reais nas
+20 edições:
+
+| Termo | Atos |
+|---|---|
+| `licitação` | 168 |
+| `licitações` | 150 |
+| `licitacao` (sem acento) | 103 |
+| `dispensa de licitação` | 26 |
+| `fomento` | 35 |
+| `nomeação` | 7 |
+| `nomeação or nomeado or nomeada` | 57 |
+
+A busca sem acento ainda perde plurais e flexões, porque o radical sai diferente. "nomeação" e
+"nomeado" também têm radicais diferentes, por isso a busca com `or` acha muito mais.
+
+Saída real (trechos encurtados):
 
 ```
-índice do diário  →  página da edição  →  PDF  →  linhas com coordenadas  →  sem cabeçalhos  →  ordem de leitura
-   coleta/indice.py   coleta/pagina_edicao.py       extracao/leitor_pymupdf.py  extracao/cabecalho.py  extracao/colunas.py
+$ uv run radar buscar "dispensa de licitação" --limite 2
+26 ato(s) encontrado(s) para "dispensa de licitação" (mostrando 2)
+
+1. 2026-11-18 · edição 3179 · p. 1 · licitacao 494/2026 · Prefeitura Municipal
+   Aviso de Dispensa Eletrônica de Licitação
+   PREFEITURA MUNICIPAL DE MONTES CLAROS Aviso de «Dispensa» Eletrônica de «Licitação» Processo nº. 494/2026 …
+
+2. 2026-11-24 · edição 3182 · p. 6 · licitacao 496/2026 · Prefeitura Municipal
+   Aviso de Dispensa Eletrônica de Licitação
+   PREFEITURA MUNICIPAL DE MONTES CLAROS Aviso de «Dispensa» Eletrônica de «Licitação» Processo nº. 496/2026 …
 ```
 
-1. **Coleta** ([`coleta/`](backend/src/radar/coleta/)): lê o índice com todas as edições desde
-   2021, acha a URL de cada PDF e baixa só o que ainda não está no disco. Toda requisição se
-   identifica pelo User-Agent e espera pelo menos 5 s depois da anterior. O arquivo é gravado
-   num temporário e renomeado no fim, para que uma interrupção não deixe um PDF pela metade.
-   Um manifesto guarda a origem, o SHA-256 e o tamanho de cada arquivo.
-2. **Leitura do PDF** ([`leitor_pymupdf.py`](backend/src/radar/extracao/leitor_pymupdf.py)): cada
-   linha de texto vem com a posição na página, o tamanho da fonte e se está em negrito.
-3. **Limpeza** ([`cabecalho.py`](backend/src/radar/extracao/cabecalho.py)): remove os textos que
-   se repetem na mesma altura em várias páginas, como data, número da edição, número da página
-   e o aviso de assinatura digital.
-4. **Ordem de leitura** ([`colunas.py`](backend/src/radar/extracao/colunas.py)): usa um *XY-cut*
-   recursivo. Ele procura faixas verticais sem texto (os espaços entre colunas) e corta ali.
-   Quando uma caixa larga atravessa esse espaço, ele não fica vazio, mas fica bem mais "baixo"
-   que as colunas dos dois lados. O algoritmo acha esse vale, lê a caixa e depois as colunas
-   que continuam abaixo dela.
-
-### Arquitetura planejada
-
 ```
-[coletor diário] → [PDFs (disco/S3)] → [extração + separação em atos]
-      → [PostgreSQL] → [IA: tipo, resumo, valor, órgão, CNPJ — com avaliação medida]
-      → [API FastAPI] → [site React + TypeScript]  → [alertas por e-mail/Telegram]
+$ uv run radar buscar "nomeação" --limite 2
+7 ato(s) encontrado(s) para "nomeação" (mostrando 2)
+
+1. 2026-11-24 · edição 3182 · p. 6 · portaria 11/2026 · Prefeitura Municipal
+   PORTARIA/SMDS Nº 11, DE 23 DE NOVEMBRO DE 2026 DISPÕE SOBRE A NOMEAÇÃO DOS
+   PORTARIA/SMDS Nº 11, DE 23 DE NOVEMBRO DE 2026 DISPÕE SOBRE A «NOMEAÇÃO» DOS …
+
+2. 2026-11-28 · edição 3186 · p. 2 · portaria 12/2026 · Prefeitura Municipal
+   PORTARIA/SMDS Nº 12, DE 26 DE NOVEMBRO DE 2026 DISPÕE SOBRE A NOMEAÇÃO DOS REPRESENTANTES …
+   … DISPÕE SOBRE A «NOMEAÇÃO» DOS REPRESENTANTES DA SOCIEDADE CIVIL PARA O CONSELHO MUNICIPAL …
 ```
 
-## Como rodar
+O primeiro resultado de `fomento` é justamente o termo de homologação com título errado
+(veja os erros acima): o erro de separação aparece na busca.
 
-Requer Python 3.12 e [uv](https://docs.astral.sh/uv/).
+### Dados do painel
+
+Cada pergunta do painel é uma consulta comentada em [`sql/`](sql) (atos por mês e tipo, por
+órgão e ano, termos mais frequentes por mês, edições e atos). `radar exportar` grava os CSVs em
+`exports/`. Só uma amostra de 15 linhas por arquivo fica no git, em
+[`exports/amostra/`](exports/amostra), e as colunas estão descritas em
+[`exports/LEEME.md`](exports/LEEME.md).
+
+O projeto tem 127 testes automatizados. Os de banco rodam contra um PostgreSQL 16 no CI.
+
+## Como rodar do zero
+
+Requer Python 3.12, [uv](https://docs.astral.sh/uv/) e Docker.
 
 ```bash
 git clone https://github.com/joaordpx/radar-diario-moc.git
-cd radar-diario-moc/backend
-uv sync
+cd radar-diario-moc
+cp .env.example .env              # troque a senha nas três linhas que a usam
+docker compose up -d              # PostgreSQL 16 com os bancos radar e radar_test
 
-uv run pytest                                    # testes (não acessam a internet)
-uv run python -m radar.coleta --limite 5         # baixa as 5 edições mais recentes para data/raw
-uv run python -m radar.extracao                  # extrai o texto para data/extraido
-uv run python -m radar.extracao.qualidade        # páginas com texto ilegível
-uv run python -m radar.extracao.comparar         # PyMuPDF × pdfplumber
+cd backend
+uv sync
+uv run python -m radar.coleta --limite 20   # baixa as 20 edições mais recentes (5 s entre requisições)
+uv run python -m radar.extracao             # extrai o texto para data/extraido
+uv run radar migrar                         # cria as tabelas e o índice de busca
+uv run radar carregar                       # separa os atos e grava no banco (pode rodar de novo)
+uv run radar buscar "dispensa de licitação" --tipo licitacao --de 2026-11-01
+uv run radar exportar                       # CSVs em exports/ (--amostra 15 para a amostra do git)
+uv run python -m radar.segmentacao.avaliacao  # taxa de acerto contra a amostra anotada
 ```
 
-A coleta espera 5 s entre requisições, então 5 edições levam cerca de 1 minuto. O contato do
-User-Agent e a pausa podem ser mudados por variáveis de ambiente (veja [`.env.example`](.env.example)).
+Os números da seção anterior dependem das edições baixadas: com outras datas, os resultados
+mudam. Filtros da busca: `--tipo`, `--orgao`, `--de`, `--ate` e `--limite`.
 
 Lint, tipos e testes, os mesmos que rodam no CI a cada push:
 
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 ```
+
+Sem `RADAR_TEST_DATABASE_URL` no `.env`, os testes de banco são pulados. O banco precisa ter
+locale UTF-8 (o do `docker compose` tem): com locale `C`, títulos em maiúsculas acentuadas
+somem da busca, e `radar migrar` avisa disso.
+
+## Decisões
+
+As escolhas de projeto, com as alternativas descartadas, estão em
+[`docs/DECISOES.md`](docs/DECISOES.md). As da separação em atos, da busca e do painel são as
+D013 a D018.
 
 ## Fonte dos dados e coleta responsável
 
