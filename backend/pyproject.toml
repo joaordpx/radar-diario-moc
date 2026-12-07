@@ -54,6 +54,12 @@ files = ["src", "tests"]
 module = ["fitz", "fitz.*", "pymupdf", "pymupdf.*", "pdfplumber", "pdfplumber.*"]
 ignore_missing_imports = true
 
+# Único módulo que conversa com o PyMuPDF (API parcialmente sem tipos). O resto do código só
+# vê as nossas dataclasses tipadas.
+[[tool.mypy.overrides]]
+module = ["radar.extracao.leitor_pymupdf"]
+disallow_untyped_calls = false
+
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 testpaths = ["tests"]
