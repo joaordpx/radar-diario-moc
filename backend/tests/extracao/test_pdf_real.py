@@ -4,13 +4,26 @@ from pathlib import Path
 
 import pytest
 
-from radar.extracao import Extracao, eh_titulo_candidato, extrair
+from radar.extracao import (
+    Extracao,
+    Leitor,
+    eh_titulo_candidato,
+    extrair,
+    leitor_pdfplumber,
+    leitor_pymupdf,
+)
+
+PDF = Path(__file__).parents[1] / "fixtures" / "pdf" / "diario-oficial-eletronico-05122026.pdf"
 
 
-@pytest.fixture(scope="module")
-def extracao() -> Extracao:
-    pdf = Path(__file__).parents[1] / "fixtures" / "pdf" / "diario-oficial-eletronico-05122026.pdf"
-    return extrair(pdf)
+@pytest.fixture(
+    scope="module",
+    params=[leitor_pymupdf.ler_pdf, leitor_pdfplumber.ler_pdf],
+    ids=["pymupdf", "pdfplumber"],
+)
+def extracao(request: pytest.FixtureRequest) -> Extracao:
+    leitor: Leitor = request.param
+    return extrair(PDF, leitor)
 
 
 def _indice(textos: list[str], trecho: str) -> int:

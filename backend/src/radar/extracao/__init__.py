@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,8 +32,12 @@ def eh_titulo_candidato(linha: Linha) -> bool:
     return linha.negrito and linha.caixa_alta
 
 
-def extrair(caminho: Path) -> Extracao:
+Leitor = Callable[[Path], list[Pagina]]
+
+
+def extrair(caminho: Path, leitor: Leitor = ler_pdf) -> Extracao:
+    """PDF → linhas limpas e em ordem de leitura. ``leitor`` padrão: PyMuPDF."""
     inicio = time.perf_counter()
-    paginas, removidas = remover_cabecalhos(ler_pdf(caminho))
+    paginas, removidas = remover_cabecalhos(leitor(caminho))
     ordenadas = [Pagina(p.numero, p.largura, p.altura, ordenar_leitura(p.linhas)) for p in paginas]
     return Extracao(ordenadas, removidas, time.perf_counter() - inicio)
