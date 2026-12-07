@@ -111,7 +111,7 @@
         {"titulo": "EXTRATO DE DECISÃO Nº 143/2026", "tipo": "decisao", "numero": "143", "ano": 2026, "orgao": "Prefeitura Municipal"},
         {"titulo": "EXTRATO DE CONTRATO", "tipo": "contrato", "numero": "1136", "ano": 2026, "orgao": "Prefeitura Municipal"},
         {"titulo": "PORTARIA/SMSI n° 10, de 27 de novembro de", "tipo": "portaria", "numero": "10", "ano": 2026, "orgao": "Prefeitura Municipal"},
-        {"titulo": "EXTRATO DO SEGUNDO TERMO DE ADITAMENTO", "tipo": "aditivo", "numero": null, "ano": null, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DO SEGUNDO TERMO DE ADITAMENTO", "tipo": "aditivo", "numero": "21", "ano": 2025, "orgao": "Prefeitura Municipal"},
         {"titulo": "PORTARIA/SMDS Nº 12, DE 26 DE NOVEMBRO", "tipo": "portaria", "numero": "12", "ano": 2026, "orgao": "Prefeitura Municipal"}
       ]
     }
