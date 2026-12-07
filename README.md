@@ -17,8 +17,14 @@ contabilidade e cidadãos) hoje abre o PDF do dia e lê tudo. A ideia é que cad
 registro pesquisável, com tipo, número, órgão e data, e que dê para receber um aviso quando
 aparecer, por exemplo, "pavimentação" ou o nome de um bairro.
 
-**Painel no Tableau Public:** [Radar do Diário Oficial de Montes Claros](https://public.tableau.com/app/profile/jo.o.pedro.rodrigues8466/viz/RadardoDirioOficialdeMontesClaros/Painel)
-(atos por tipo, por órgão e por edição; como foi montado em [`docs/painel.md`](docs/painel.md)).
+## Painel no Tableau Public
+
+O [painel](https://public.tableau.com/app/profile/jo.o.pedro.rodrigues8466/viz/RadardoDirioOficialdeMontesClaros/Painel)
+mostra os 482 atos das 20 edições coletadas, separados por tipo, por órgão e por edição. Ele lê
+os CSVs gerados por `radar exportar`. As edições em laranja têm páginas ilegíveis no PDF, então a
+contagem delas está incompleta. O passo a passo da montagem está em [`docs/painel.md`](docs/painel.md).
+
+[![Painel do Radar do Diário Oficial no Tableau Public](docs/img/painel-tableau.png)](https://public.tableau.com/app/profile/jo.o.pedro.rodrigues8466/viz/RadardoDirioOficialdeMontesClaros/Painel)
 
 ## O que já funciona e o que falta
 
