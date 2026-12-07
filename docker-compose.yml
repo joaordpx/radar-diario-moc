@@ -1,7 +1,9 @@
 # Ambiente de desenvolvimento. Uso: cp .env.example .env && docker compose up -d
 services:
   db:
-    image: postgres:16-alpine
+    # Imagem Debian (não a alpine): locale en_US.utf8 com glibc, para o PostgreSQL converter
+    # maiúsculas acentuadas na busca (docs/DECISOES.md, D018). É a mesma imagem do CI.
+    image: postgres:16
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-radar}
@@ -11,6 +13,8 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # cria o banco radar_test na primeira subida do volume
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
