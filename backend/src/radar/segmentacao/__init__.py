@@ -296,6 +296,9 @@ _REGRAS_TIPO = [
 ]
 
 
+TIPOS = tuple(dict.fromkeys(t for t, _ in [*_REGRAS_TIPO_INICIO, *_REGRAS_TIPO, ("outro", None)]))
+
+
 def classificar_tipo(titulo: str) -> str:
     alvo = normalizar(titulo)
     for tipo, padrao in _REGRAS_TIPO_INICIO:

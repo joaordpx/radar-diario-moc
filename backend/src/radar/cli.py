@@ -2,6 +2,7 @@
 
 radar migrar                     aplica as migrações pendentes
 radar carregar                   separa as edições extraídas em atos e grava no banco
+radar buscar "termo" [filtros]   busca textual nos atos
 """
 
 from __future__ import annotations
@@ -10,12 +11,15 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 
 from radar import config
+from radar.busca import buscar, formatar
 from radar.carga import carregar
 from radar.db import conectar
 from radar.db.migracoes import migrar
+from radar.segmentacao import TIPOS
 
 Comando = Callable[[argparse.Namespace], int]
 
@@ -47,6 +51,21 @@ def _carregar(args: argparse.Namespace) -> int:
     return 1 if r.falhas else 0
 
 
+def _buscar(args: argparse.Namespace) -> int:
+    with conectar() as conexao:
+        busca = buscar(
+            conexao,
+            args.termo,
+            tipo=args.tipo,
+            orgao=args.orgao,
+            de=args.de,
+            ate=args.ate,
+            limite=args.limite,
+        )
+    print(formatar(busca, args.termo))
+    return 0
+
+
 def montar_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="radar", description="Radar do Diário Oficial")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -56,6 +75,15 @@ def montar_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("carregar", help="separa as edições extraídas em atos e grava no banco")
     p.add_argument("--pasta", type=Path, help="padrão: <dados>/extraido")
     p.set_defaults(func=_carregar)
+
+    p = sub.add_parser("buscar", help="busca textual nos atos")
+    p.add_argument("termo", help='ex.: nomeação, "dispensa de licitação", fomento -cultura')
+    p.add_argument("--tipo", choices=TIPOS)
+    p.add_argument("--orgao", help="parte do nome, sem acento (ex.: camara, mctrans)")
+    p.add_argument("--de", type=date.fromisoformat, help="data inicial AAAA-MM-DD")
+    p.add_argument("--ate", type=date.fromisoformat, help="data final AAAA-MM-DD")
+    p.add_argument("--limite", type=int, default=10)
+    p.set_defaults(func=_buscar)
     return parser
 
 
