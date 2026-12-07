@@ -1,6 +1,6 @@
 # Radar do Diário Oficial de Montes Claros
 
-> O Diário Oficial de Montes Claros sai todo dia em PDF de 3 colunas, sem busca decente. Este projeto coleta cada edição, separa os atos (licitações, contratos, nomeações, decretos…) e permite buscar e receber alertas sobre eles.
+> O Diário Oficial de Montes Claros sai todo dia em PDF de 4 colunas, sem busca decente. Este projeto coleta cada edição, separa os atos (licitações, contratos, nomeações, decretos…) e permite buscar e receber alertas sobre eles.
 
 **Status:** Marco 0 (viabilidade) concluído — ver [docs/viabilidade.md](docs/viabilidade.md). Ainda não há site no ar.
 
