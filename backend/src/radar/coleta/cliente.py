@@ -2,7 +2,8 @@
 
 Regras de coleta do projeto (ver docs/DECISOES.md):
 - User-Agent com nome do projeto e contato;
-- no mínimo ``pausa_segundos`` entre o INÍCIO de duas requisições, para qualquer host;
+- no mínimo ``pausa_segundos`` entre o FIM de uma resposta e o início da próxima requisição
+  (qualquer host) — assim um download lento não encurta a pausa;
 - poucas tentativas em erro temporário (5xx, timeout), com espera crescente.
 """
 
@@ -57,7 +58,6 @@ class ClienteEducado:
             falta = self._pausa - (self._relogio() - self._ultima)
             if falta > 0:
                 self._dormir(falta)
-        self._ultima = self._relogio()
 
     def get(self, url: str) -> httpx.Response:
         """GET respeitando a pausa. Levanta ``httpx.HTTPError`` se falhar de vez."""
@@ -68,9 +68,11 @@ class ClienteEducado:
             try:
                 resp = self._http.get(url)
             except (httpx.TimeoutException, httpx.TransportError) as e:
+                self._ultima = self._relogio()
                 erro = e
                 log.warning("falha de rede em %s (tentativa %d): %s", url, tentativa, e)
             else:
+                self._ultima = self._relogio()  # pausa conta a partir do FIM da resposta
                 if resp.status_code not in _STATUS_TEMPORARIOS:
                     resp.raise_for_status()
                     return resp

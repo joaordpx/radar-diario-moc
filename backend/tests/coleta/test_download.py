@@ -119,3 +119,21 @@ def test_tenta_de_novo_em_erro_temporario() -> None:
 
 def test_user_agent_sem_contato() -> None:
     assert montar_user_agent() == "radar-diario-moc/0.1.0 (projeto pessoal de portfolio)"
+
+
+def test_pausa_conta_a_partir_do_fim_de_um_download_lento() -> None:
+    relogio = Relogio()
+
+    def lento(_req: httpx.Request) -> httpx.Response:
+        relogio.agora += 10  # a resposta demora 10 s (mais que a pausa)
+        return httpx.Response(200, text="ok")
+
+    cliente = ClienteEducado(
+        pausa_segundos=5,
+        transport=httpx.MockTransport(lento),
+        relogio=relogio,
+        dormir=relogio.dormir,
+    )
+    cliente.get("https://x.example/a")
+    cliente.get("https://x.example/b")
+    assert relogio.esperas == [pytest.approx(5)]

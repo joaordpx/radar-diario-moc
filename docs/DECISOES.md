@@ -45,5 +45,5 @@ Registro das decisões do projeto e do porquê de cada uma. Formato curto: conte
 
 ## D007 — Coleta educada: pausa, User-Agent, cache e escrita atômica
 
-- **Decisão:** cliente HTTP próprio (`ClienteEducado`) com pausa mínima entre requisições (padrão 5 s), User-Agent com nome do projeto e contato, até 3 tentativas em erros temporários. PDF existente no disco = nenhuma requisição. Download grava em `.parcial` e renomeia no fim. Manifesto JSONL com URL, SHA-256 e tamanho.
+- **Decisão:** cliente HTTP próprio (`ClienteEducado`) com pausa mínima entre o fim de uma resposta e a próxima requisição (padrão 5 s; na primeira versão a pausa contava de início a início, e o log da coleta real mostrou uma requisição saindo 0,3 s depois do índice, cujo download levou ~5 s), User-Agent com nome do projeto e contato, até 3 tentativas em erros temporários. PDF existente no disco = nenhuma requisição. Download grava em `.parcial` e renomeia no fim. Manifesto JSONL com URL, SHA-256 e tamanho.
 - **Por quê:** o `robots.txt` do portal bloqueia `/upload`; os PDFs ficam em outro host, mas respeitamos a intenção. O relógio e o `sleep` são injetáveis para testar a pausa sem esperar de verdade.
