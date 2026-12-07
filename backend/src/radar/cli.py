@@ -3,6 +3,7 @@
 radar migrar                     aplica as migrações pendentes
 radar carregar                   separa as edições extraídas em atos e grava no banco
 radar buscar "termo" [filtros]   busca textual nos atos
+radar exportar [--amostra N]     grava os CSVs do painel em exports/
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from radar.busca import buscar, formatar
 from radar.carga import carregar
 from radar.db import conectar, locale_ok
 from radar.db.migracoes import migrar
+from radar.exportacao import PASTA_EXPORTS, exportar
 from radar.segmentacao import TIPOS
 
 Comando = Callable[[argparse.Namespace], int]
@@ -71,6 +73,14 @@ def _buscar(args: argparse.Namespace) -> int:
     return 0
 
 
+def _exportar(args: argparse.Namespace) -> int:
+    with conectar() as conexao:
+        feitos = exportar(conexao, args.destino, amostra=args.amostra)
+    for item in feitos:
+        print(f"{item.caminho.relative_to(args.destino.parent)}: {item.linhas} linhas")
+    return 0
+
+
 def montar_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="radar", description="Radar do Diário Oficial")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -89,6 +99,13 @@ def montar_parser() -> argparse.ArgumentParser:
     p.add_argument("--ate", type=date.fromisoformat, help="data final AAAA-MM-DD")
     p.add_argument("--limite", type=int, default=10)
     p.set_defaults(func=_buscar)
+
+    p = sub.add_parser("exportar", help="grava os CSVs do painel em exports/")
+    p.add_argument("--destino", type=Path, default=PASTA_EXPORTS)
+    p.add_argument(
+        "--amostra", type=int, default=0, help="grava também exports/amostra/ com N linhas"
+    )
+    p.set_defaults(func=_exportar)
     return parser
 
 

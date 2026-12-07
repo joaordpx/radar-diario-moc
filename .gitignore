@@ -18,6 +18,9 @@ frontend/dist/
 # Dados brutos (PDFs baixados, extrações) — nunca versionar
 data/
 
+# CSVs gerados por "radar exportar": só a amostra e o dicionário entram no git
+exports/*.csv
+
 # Segredos
 .env
 .env.*

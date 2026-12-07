@@ -1,0 +1,16 @@
+data,edicao,ordem,pagina_inicial,tipo,numero,ano,orgao,caracteres
+2026-11-07,3172,1,1,notificacao,,,Prefeitura Municipal,2495
+2026-11-07,3172,2,1,licitacao,385,2026,Prefeitura Municipal,2419
+2026-11-07,3172,3,1,aditivo,239,2026,Prefeitura Municipal,3694
+2026-11-07,3172,4,1,ratificacao,1083,2026,Prefeitura Municipal,3053
+2026-11-07,3172,5,2,notificacao,50,2026,MCTRANS,32480
+2026-11-07,3172,6,4,licitacao,38,2026,MCTRANS,999
+2026-11-07,3172,7,4,contrato,,,MCTRANS,329
+2026-11-07,3172,8,4,licitacao,37,2026,MCTRANS,325
+2026-11-07,3172,9,4,resultado_licitacao,60,2026,Câmara Municipal,638
+2026-11-07,3172,10,4,decisao,124,2026,Prefeitura Municipal,1226
+2026-11-07,3172,11,4,licitacao,299,2026,Prefeitura Municipal,929
+2026-11-07,3172,12,4,contrato,1084,2026,Prefeitura Municipal,1032
+2026-11-07,3172,13,4,contrato,1085,2026,Prefeitura Municipal,1013
+2026-11-07,3172,14,4,resultado_licitacao,1089,2026,Prefeitura Municipal,1532
+2026-11-07,3172,15,4,resultado_licitacao,24673,2026,Prefeitura Municipal,1389

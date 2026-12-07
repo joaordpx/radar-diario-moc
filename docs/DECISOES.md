@@ -102,3 +102,30 @@ Registro das decisões do projeto e do porquê de cada uma. Formato curto: conte
 - **Decisão:** `avaliacao/segmentacao/rotulos.json` guarda 12 páginas sorteadas (uma por edição, 12 edições, semente 2026) com os atos anotados lendo o texto extraído; `python -m radar.segmentacao.avaliacao` compara.
 - **Honestidade da medida:** a primeira medição foi feita antes de qualquer ajuste guiado pela amostra. Depois corrigi regras que ela apontou (número em linha sem negrito abaixo do título, `LEI 6.049` sem "nº", portaria sem negrito, `EXTRATO DE RETIFICAÇÃO` → errata). O segundo número é otimista, porque a amostra que mediu também guiou a correção. Os dois estão no README.
 - **Critério de ato:** uma publicação, do título à assinatura. Itens dentro de uma publicação (vários termos de execução cultural num mesmo extrato) não contam como atos separados — o segmentador às vezes os separa, e isso conta como erro.
+
+## D015 — Consultas do painel como SQL comentado em `sql/`, exportadas para CSV
+
+- **Decisão:** cada pergunta do painel é um `SELECT` em `sql/<nome>.sql`, com a pergunta no comentário do topo; `radar exportar` roda todos e grava `exports/<nome>.csv`. Não criei `VIEW`s no banco: o arquivo é a fonte, roda igual no `psql` e não precisa de migração a cada ajuste.
+- **Formato:** UTF-8 sem BOM, vírgula, `\n`, datas ISO, vazio = nulo, ordem fixa. Sem texto integral nem título. Chave do ato = (data, edição, ordem); o `id` interno muda quando a edição é recarregada (D016).
+- **Versionamento:** `exports/*.csv` no `.gitignore`; entram só `exports/amostra/` (15 linhas por arquivo) e `exports/LEEME.md` (dicionário de colunas).
+- **Termos por mês:** palavras em minúsculas, sem stopwords (`to_tsvector('portuguese', palavra)` vazio) e com 3+ letras, ordenadas por em quantos atos aparecem. Ordenar só por ocorrências punha no topo "mcz", prefixo dos autos do MCTRANS repetido ~1.400 vezes em 7 atos.
+- **Órgãos (top 15):** hoje só há 5 entidades (D013); a consulta já corta em 15 para quando as secretarias forem separadas.
+
+## D016 — Carga idempotente: chave no SHA-256 do PDF, regravação dos atos na mesma transação
+
+- **Decisão:** `edicoes` tem `UNIQUE (hash_sha256)` e `UNIQUE (url_pdf)`; `atos` tem `UNIQUE (edicao_id, ordem)`. A carga compara o que já está no banco (metadados + atos) com a separação nova: se é igual, não escreve; se mudou, faz upsert da edição, apaga e regrava os atos dela numa transação só.
+- **Por quê:** é a forma mais simples de reprocessar quando a regra de separação muda sem deixar atos órfãos ou duplicados. O custo é o `id` dos atos não ser estável entre recargas — por isso os CSVs usam (data, edição, ordem).
+- **Falhas:** cada edição tem seu `try`: sem registro no manifesto da coleta ou JSON quebrado → aviso no log, a edição vai para a lista de falhas e as outras seguem. O comando sai com código 1 se houve falha.
+
+## D017 — Valores de contratos ficam de fora por enquanto
+
+- **Contexto:** os extratos trazem "Valor: R$ …", mas um mesmo extrato lista vários contratos (P0432/26-01, -02, -03), mistura valor mensal e global, repete o valor por extenso, e as tabelas densas são lidas coluna a coluna (D009).
+- **Decisão:** não extrair valor agora. A tarefa pedia o valor só se a extração fosse confiável e medida numa amostra; para isso falta anotar uma amostra própria. Prefiro não ter a coluna a ter uma coluna com número errado num painel.
+
+## D018 — Busca com e sem acento no mesmo índice; banco com locale UTF-8
+
+- **Contexto 1:** com `unaccent` antes do radical (`pt_sem_acento`, migração 001), o stemmer do português perde a regra que depende do acento: "licitação" → `licitaca`, "licitações" → `licitaco`. Singular e plural deixam de se achar.
+- **Contexto 2:** o PostgreSQL local foi criado primeiro com locale `C`, em que `lower('Ç')` não muda e `to_tsvector('portuguese', 'LICITAÇÃO')` vira `licitaÇÃ`: os títulos em caixa alta saíam da busca.
+- **Decisão:** a migração 002 guarda no `texto_tsv` as duas análises (`portuguese` e `pt_sem_acento`); a busca junta as duas consultas com OR. Banco criado com locale UTF-8 (`pt-BR` no Windows; o `docker-compose` usa o padrão da imagem, `en_US.utf8`). `radar migrar` avisa e um teste de banco falha se o locale não converter maiúsculas acentuadas.
+- **Medido nas 20 edições:** "licitação" acha 168 atos, "licitações" 150 e "licitacao" (sem acento) 103 — sem acento ainda perde plurais e flexões, porque o radical sai diferente. A tarefa citava `websearch_to_tsquery('portuguese', …)`: a consulta com `portuguese` continua lá, somada à sem acento.
+- **Nomeações:** "nomeação" acha 7 atos; "nomeação or nomeado or nomeada" acha 57, porque o radical de "nomeação" (`nomeaçã`) é diferente do de "nomeado" (`nom`).
