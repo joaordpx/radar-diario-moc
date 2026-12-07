@@ -47,3 +47,21 @@ Registro das decisões do projeto e do porquê de cada uma. Formato curto: conte
 
 - **Decisão:** cliente HTTP próprio (`ClienteEducado`) com pausa mínima entre o fim de uma resposta e a próxima requisição (padrão 5 s; na primeira versão a pausa contava de início a início, e o log da coleta real mostrou uma requisição saindo 0,3 s depois do índice, cujo download levou ~5 s), User-Agent com nome do projeto e contato, até 3 tentativas em erros temporários. PDF existente no disco = nenhuma requisição. Download grava em `.parcial` e renomeia no fim. Manifesto JSONL com URL, SHA-256 e tamanho.
 - **Por quê:** o `robots.txt` do portal bloqueia `/upload`; os PDFs ficam em outro host, mas respeitamos a intenção. O relógio e o `sleep` são injetáveis para testar a pausa sem esperar de verdade.
+
+## D008 — Unidade de extração: linha do PyMuPDF (não bloco, não palavra)
+
+- **Contexto:** `page.get_text("dict")` devolve bloco → linha → span, cada um com bbox. Na edição de 05/12/2026 alguns blocos juntam células de tabela de colunas diferentes (ex.: número da etapa e descrição numa caixa só).
+- **Decisão:** trabalhar com linhas; cada `Linha` guarda bbox, texto, negrito (flag 16 ou "Bold" no nome da fonte) e tamanho. Só `leitor_pymupdf.py` importa o PyMuPDF.
+- **Alternativas:** blocos (menos itens, mas agrupamento errado em tabelas); palavras (`"words"`, granular demais e sem informação de fonte).
+
+## D009 — Ordem de leitura por XY-cut recursivo com detecção de "vales"
+
+- **Contexto:** o briefing falava em 3 colunas, mas o PDF real tem **4 colunas** de ~155 pt, margens espelhadas (ímpares começam em x≈71, pares em x≈57) e caixas que ocupam 2+ colunas.
+- **Decisão:** XY-cut: corta na vertical onde não há nenhuma linha; se uma caixa larga atravessa a calha, acha a calha como *vale* da cobertura no eixo x (menos da metade do pico dos dois lados), separa as linhas largas e lê a região em faixas de cima para baixo.
+- **Alternativas:** posições fixas de coluna (quebram nas páginas pares e nas caixas largas); `sort=True` do PyMuPDF (ordena por y e x, mistura colunas); limiar fixo de 25% da cobertura máxima para achar calhas (primeira versão — falhou no teste sintético com caixa grande).
+- **Limitação conhecida:** tabelas densas (ex.: lista de autuações do MCTRANS, 17/11/2026) são lidas coluna por coluna da tabela, perdendo a associação por linha. Para busca textual serve; para extração de campos de tabela, não.
+
+## D010 — Cabeçalho/rodapé = texto repetido na mesma altura, em faixas estreitas
+
+- **Decisão:** texto normalizado (dígitos → `#`) que se repete em ≥ metade das páginas, na mesma altura (±4 pt), nos 7,5% de cima ou 6% de baixo; mais número de página e o padrão conhecido do cabeçalho (necessário na página 1, onde ele fica sob o logotipo).
+- **Por quê das faixas estreitas:** com 20%, "EXTRATO DE TERMO ADITIVO" foi removido por engano — dois atos começavam na mesma altura nas páginas 2 e 4.
