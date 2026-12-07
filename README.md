@@ -102,26 +102,6 @@ Lint, tipos e testes, os mesmos que rodam no CI a cada push:
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 ```
 
-## Estrutura
-
-```
-backend/
-  src/radar/
-    coleta/          índice, página da edição, download com cache e pausa
-    extracao/        leitura do PDF, cabeçalhos, ordem de leitura, qualidade e comparação
-    config.py        variáveis de ambiente
-  tests/
-    fixtures/        HTML do índice e uma edição real (nº 3191, 05/12/2026)
-docs/
-  DECISOES.md        cada decisão técnica e o porquê
-  viabilidade.md     números da extração, edição por edição
-  ARQUITETURA.md
-docker-compose.yml   PostgreSQL 16 para desenvolvimento
-```
-
-As decisões técnicas, com as alternativas consideradas, estão em
-[`docs/DECISOES.md`](docs/DECISOES.md).
-
 ## Fonte dos dados e coleta responsável
 
 Os dados vêm do [Diário Oficial Eletrônico de Montes Claros](https://diariooficial.montesclaros.mg.gov.br),
