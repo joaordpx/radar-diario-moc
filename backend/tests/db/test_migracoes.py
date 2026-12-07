@@ -3,6 +3,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
+from radar.db import locale_ok
 from radar.db.migracoes import aplicadas, listar, migrar
 
 
@@ -37,3 +38,8 @@ def test_nome_fora_do_padrao_e_recusado(tmp_path: Path) -> None:
     (tmp_path / "init.sql").write_text("SELECT 1;", encoding="utf-8")
     with pytest.raises(ValueError, match="fora do padrão"):
         listar(tmp_path)
+
+
+def test_banco_converte_maiusculas_acentuadas(banco: psycopg.Connection) -> None:
+    # falha em banco criado com locale C: os títulos em caixa alta sairiam da busca
+    assert locale_ok(banco)

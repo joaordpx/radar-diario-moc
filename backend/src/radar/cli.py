@@ -17,7 +17,7 @@ from pathlib import Path
 from radar import config
 from radar.busca import buscar, formatar
 from radar.carga import carregar
-from radar.db import conectar
+from radar.db import conectar, locale_ok
 from radar.db.migracoes import migrar
 from radar.segmentacao import TIPOS
 
@@ -27,6 +27,11 @@ Comando = Callable[[argparse.Namespace], int]
 def _migrar(_args: argparse.Namespace) -> int:
     with conectar() as conexao:
         novas = migrar(conexao)
+        if not locale_ok(conexao):
+            logging.warning(
+                "o banco não converte maiúsculas acentuadas (locale C?): a busca vai perder "
+                "palavras em caixa alta. Crie o banco com LOCALE UTF-8 (o docker-compose já usa)."
+            )
     print(f"{len(novas)} migração(ões) aplicada(s)" + (f": {', '.join(novas)}" if novas else ""))
     return 0
 
