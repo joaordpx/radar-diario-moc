@@ -3,7 +3,7 @@ name = "radar"
 version = "0.1.0"
 description = "Coleta, extração e busca dos atos do Diário Oficial Eletrônico de Montes Claros (MG)"
 readme = "README.md"
-authors = [{ name = "João Pedro Rodrigues" }]
+authors = [{ name = "João Pedro Rodrigues de Paula" }]
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.29.0",

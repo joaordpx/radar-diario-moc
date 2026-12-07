@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+URL_REPOSITORIO = "https://github.com/joaordpx/radar-diario-moc"
 URL_INDICE = "https://diariooficial.montesclaros.mg.gov.br/"
 
 # backend/src/radar/config.py → raiz do repositório
@@ -21,4 +22,4 @@ def pausa_segundos() -> float:
 
 
 def contato() -> str:
-    return os.environ.get("RADAR_CONTATO", "")
+    return os.environ.get("RADAR_CONTATO", URL_REPOSITORIO)
