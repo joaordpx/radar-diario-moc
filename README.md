@@ -7,6 +7,7 @@
 ![Python](https://img.shields.io/badge/Python%203.12-3776AB?style=flat&logo=python&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL%2016-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=flat)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow?style=flat)
 
 O diário publica licitações, contratos com valores, nomeações, exonerações, decretos e editais
@@ -15,8 +16,21 @@ de contabilidade e cidadãos) hoje abre o PDF do dia e lê tudo. A ideia é que 
 registro pesquisável, com tipo, órgão, valor e empresa, e que dê para receber um aviso quando
 aparecer, por exemplo, "pavimentação" ou o nome de um bairro.
 
-**Situação atual:** a coleta e a extração do texto funcionam e foram medidas em 20 edições reais
-(Marco 0). Ainda não há site no ar. O roteiro completo está em [Próximos passos](#próximos-passos).
+**Situação atual:** a coleta e a extração do texto funcionam e foram medidas em 20 edições reais.
+Ainda não há site no ar.
+
+## Tecnologias
+
+| Área | Tecnologias | Situação |
+|---|---|---|
+| Coleta e extração | Python 3.12, uv, httpx, selectolax, PyMuPDF (pdfplumber para comparação) | em uso |
+| Qualidade | pytest, ruff, mypy (strict), GitHub Actions | em uso |
+| Banco de dados | PostgreSQL 16 com busca textual em português (`tsvector`, `unaccent`), SQLAlchemy 2, Alembic | planejado |
+| API | FastAPI, Pydantic, documentação OpenAPI | planejado |
+| Site | React, TypeScript, Vite, Vitest | planejado |
+| IA | LLM via API com saída JSON validada por Pydantic, avaliada contra atos rotulados à mão | planejado |
+| Infraestrutura | Docker, docker compose, AWS (EC2, RDS, S3, IAM), HTTPS com Let's Encrypt | planejado |
+| Alertas | e-mail com confirmação de cadastro, bot do Telegram | planejado |
 
 ## Resultados até agora
 
@@ -31,9 +45,6 @@ estão em [`docs/viabilidade.md`](docs/viabilidade.md).
 | Páginas que são só uma imagem escaneada | 1 de 186 |
 | Texto igual entre PyMuPDF e pdfplumber (edições sem páginas ilegíveis) | 99,1% em média |
 | Testes automatizados | 61 |
-
-A separação em atos e a acurácia da IA ainda não foram medidas. Elas entram aqui quando
-forem, com os números reais, mesmo que ruins.
 
 ## A premissa que não se confirmou
 
@@ -63,8 +74,7 @@ códigos `(cid:N)`. A distribuição por página saiu bem separada:
 | 10% ou mais | 31 |
 
 Como não há nada no meio, o limiar de 5% separa os dois grupos sem ambiguidade. Conferi as
-páginas mais perto do limite à mão, e todas estavam de fato embaralhadas. O próximo passo é
-testar OCR só nessas páginas.
+páginas mais perto do limite à mão, e todas estavam de fato embaralhadas.
 
 ## Outras coisas que os dados mostraram
 
@@ -131,8 +141,7 @@ nenhum dos dois problemas reais.
 
 ## Como rodar
 
-Requer Python 3.12 e [uv](https://docs.astral.sh/uv/). Docker só será necessário a partir do
-banco de dados (Marco 2).
+Requer Python 3.12 e [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/joaordpx/radar-diario-moc.git
@@ -167,7 +176,7 @@ backend/
     fixtures/        HTML do índice e uma edição real (nº 3191, 05/12/2026)
 docs/
   DECISOES.md        cada decisão técnica e o porquê
-  viabilidade.md     números do Marco 0, edição por edição
+  viabilidade.md     números da extração, edição por edição
   ARQUITETURA.md
 docker-compose.yml   PostgreSQL 16 para desenvolvimento
 ```
@@ -185,16 +194,6 @@ As decisões técnicas, com as alternativas consideradas, estão em
 - **A ordem de leitura** tem teste automático em uma página real e foi conferida visualmente em
   poucas outras. Ainda não sei a taxa de erro numa amostra maior.
 
-## Próximos passos
-
-- [x] **Marco 0:** viabilidade da coleta e da extração ([relatório](docs/viabilidade.md))
-- [ ] OCR só nas páginas ilegíveis, com medição do ganho
-- [ ] **Marco 1:** separar cada edição em atos, com precisão e cobertura medidas em edições rotuladas à mão
-- [ ] **Marco 2:** PostgreSQL com busca textual em português, API FastAPI e histórico de 2025–2026
-- [ ] **Marco 3:** site em React + TypeScript, deploy na AWS e coleta diária automática
-- [ ] **Marco 4:** classificação e extração de campos com LLM, comparadas com regras simples em ~150 atos rotulados (acurácia, F1, custo e latência)
-- [ ] **Marco 5:** alertas por e-mail com confirmação de cadastro, respeitando a LGPD
-
 ## Fonte dos dados e coleta responsável
 
 Os dados vêm do [Diário Oficial Eletrônico de Montes Claros](https://diariooficial.montesclaros.mg.gov.br),
@@ -202,9 +201,6 @@ que é público. A coleta se identifica pelo User-Agent, com o nome do projeto e
 repositório. Ela espera pelo menos 5 s entre requisições, baixa cada PDF uma única vez e, no
 uso diário, só busca a edição nova. Os PDFs não ficam no repositório, com exceção de uma edição
 usada nos testes.
-
-Montes Claros ainda não está coberta pelo [Querido Diário](https://github.com/okfn-brasil/querido-diario),
-da Open Knowledge Brasil. Contribuir com o raspador de lá está nos planos.
 
 ## Licença
 
