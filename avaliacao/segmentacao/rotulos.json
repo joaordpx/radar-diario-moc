@@ -1,0 +1,119 @@
+{
+  "descricao": "Amostra conferida à mão para medir a separação em atos. Uma página legível sorteada em cada uma de 12 edições (random.Random(2026): 12 edições com rng.sample e depois uma página com rng.choice). Os atos de cada página foram anotados lendo o texto extraído página a página, sem olhar a saída do segmentador.",
+  "criterios": [
+    "Um ato é uma publicação: do título até a assinatura. Itens dentro de uma mesma publicação (vários termos de execução cultural num só extrato, a subseção 'Resoluções específicas publicadas pela Anvisa' de um alerta sanitário) não são atos separados.",
+    "Conta o ato cujo título está na página sorteada. Páginas só com continuação de ato anterior (tabelas, anexos) entram com lista vazia.",
+    "titulo: começo da linha que nomeia o ato, como aparece no texto extraído. Quando a publicação não tem título (extratos da ESURB), vai a primeira linha do texto.",
+    "numero e ano: primeiro número identificador no bloco de título (EXTRATO 244/2026 -> 244, 2026); null quando o bloco de título não traz número.",
+    "tipo: na taxonomia do segmentador (decreto, portaria, lei, resolucao, contrato, aditivo, ata_registro_precos, ratificacao, licitacao, resultado_licitacao, decisao, notificacao, edital, termo, extrato, errata, outro), escolhido pelo que o ato é."
+  ],
+  "paginas": [
+    {"arquivo": "diario-oficial-eletronico-04122026.txt", "pagina": 8, "atos": []},
+    {"arquivo": "diario-oficial-eletronico-10112026.txt", "pagina": 19, "atos": []},
+    {
+      "arquivo": "diario-oficial-eletronico-12112026.txt",
+      "pagina": 3,
+      "atos": [
+        {"titulo": "LEI 6.049, DE 11 DE NOVEMBRO DE 2026", "tipo": "lei", "numero": "6049", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "DECRETO", "tipo": "decreto", "numero": null, "ano": null, "orgao": "Prefeitura Municipal"},
+        {"titulo": "DECRETO", "tipo": "decreto", "numero": null, "ano": null, "orgao": "Prefeitura Municipal"},
+        {"titulo": "DECRETO", "tipo": "decreto", "numero": null, "ano": null, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE CONTRATO", "tipo": "contrato", "numero": "244", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE ATA DE REGISTRO DE PREÇO", "tipo": "ata_registro_precos", "numero": "204", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE TERMOS ADITIVOS", "tipo": "aditivo", "numero": "1094", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE TERMO ADITIVO", "tipo": "aditivo", "numero": "1095", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "Decreto nº 5427, 11 de novembro de 2026", "tipo": "decreto", "numero": "5427", "ano": 2026, "orgao": "Prefeitura Municipal"}
+      ]
+    },
+    {
+      "arquivo": "diario-oficial-eletronico-13112026.txt",
+      "pagina": 2,
+      "atos": [
+        {"titulo": "PORTARIA Nº 64/2026", "tipo": "portaria", "numero": "64", "ano": 2026, "orgao": "PREVMOC"},
+        {"titulo": "AVISO DE LICITAÇÃO", "tipo": "licitacao", "numero": "42", "ano": 2026, "orgao": "MCTRANS"},
+        {"titulo": "PORTARIA Nº239/2026", "tipo": "portaria", "numero": "239", "ano": 2026, "orgao": "Câmara Municipal"}
+      ]
+    },
+    {
+      "arquivo": "diario-oficial-eletronico-14112026.txt",
+      "pagina": 1,
+      "atos": [
+        {"titulo": "NOTIFICAÇÕES & ALERTA SANITÁRIO", "tipo": "notificacao", "numero": null, "ano": null, "orgao": "Prefeitura Municipal"}
+      ]
+    },
+    {
+      "arquivo": "diario-oficial-eletronico-18112026.txt",
+      "pagina": 1,
+      "atos": [
+        {"titulo": "TERMO DE HABILITAÇÃO", "tipo": "resultado_licitacao", "numero": "45614", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE TERMO ADITIVO", "tipo": "aditivo", "numero": "1102", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "Aviso de Licitação", "tipo": "licitacao", "numero": "483", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "Aviso de Dispensa Eletrônica de Licitação", "tipo": "licitacao", "numero": "494", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "MARCO REGULATÓRIO DAS ORGANIZAÇÕES", "tipo": "outro", "numero": "2", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "PORTARIA Nº 68/2026", "tipo": "portaria", "numero": "68", "ano": 2026, "orgao": "PREVMOC"},
+        {"titulo": "PORTARIA Nº242/2026", "tipo": "portaria", "numero": "242", "ano": 2026, "orgao": "Câmara Municipal"},
+        {"titulo": "PROCESSO LICITATÓRIO Nº53/2026", "tipo": "licitacao", "numero": "53", "ano": 2026, "orgao": "Câmara Municipal"}
+      ]
+    },
+    {
+      "arquivo": "diario-oficial-eletronico-20112026.txt",
+      "pagina": 2,
+      "atos": [
+        {"titulo": "EXTRATO DE RETIFICAÇÃO", "tipo": "errata", "numero": "1112", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE TERMO ADITIVO", "tipo": "aditivo", "numero": "1113", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EDITAL DE NOTIFICAÇÃO DE PENALIDADE DE MULTA", "tipo": "notificacao", "numero": "54", "ano": 2026, "orgao": "MCTRANS"}
+      ]
+    },
+    {"arquivo": "diario-oficial-eletronico-24112026.txt", "pagina": 3, "atos": []},
+    {
+      "arquivo": "diario-oficial-eletronico-25112026.txt",
+      "pagina": 1,
+      "atos": [
+        {"titulo": "EXTRATO DE PUBLICAÇÃO DOS TERMOS DE", "tipo": "termo", "numero": "5", "ano": 2025, "orgao": "Prefeitura Municipal"}
+      ]
+    },
+    {
+      "arquivo": "diario-oficial-eletronico-26112026.txt",
+      "pagina": 2,
+      "atos": [
+        {"titulo": "AVISO DE LICITAÇÃO – NOVA DATA", "tipo": "licitacao", "numero": "41", "ano": 2026, "orgao": "MCTRANS"},
+        {"titulo": "EXTRATO DE CONTRATO", "tipo": "contrato", "numero": null, "ano": null, "orgao": "MCTRANS"},
+        {"titulo": "Aviso de Licitação", "tipo": "licitacao", "numero": "465", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "Aviso de Licitação –", "tipo": "licitacao", "numero": "489", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE TERMO ADITIVO DE ATA", "tipo": "aditivo", "numero": "214", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO Nº 132/2026 – DECISÃO", "tipo": "decisao", "numero": "132", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE CONTRATO", "tipo": "contrato", "numero": "1130", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE PUBLICAÇÃO DOS TERMOS DE", "tipo": "termo", "numero": "5", "ano": 2025, "orgao": "Prefeitura Municipal"}
+      ]
+    },
+    {
+      "arquivo": "diario-oficial-eletronico-27112026.txt",
+      "pagina": 1,
+      "atos": [
+        {"titulo": "MARCO REGULATÓRIO DA SOCIEDADE", "tipo": "outro", "numero": null, "ano": null, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE PUBLICAÇÃO DOS TERMOS DE", "tipo": "termo", "numero": "5", "ano": 2025, "orgao": "Prefeitura Municipal"},
+        {"titulo": "TERMO DE HOMOLOGAÇÃO", "tipo": "resultado_licitacao", "numero": "177", "ano": 2025, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO Nº 134/2026 – DECISÃO", "tipo": "decisao", "numero": "134", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO Nº 135/2026 – DECISÃO", "tipo": "decisao", "numero": "135", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "ESURB – Empresa Municipal de Serviços", "tipo": "contrato", "numero": null, "ano": null, "orgao": "ESURB"},
+        {"titulo": "ESURB – Empresa Municipal de Serviços", "tipo": "contrato", "numero": null, "ano": null, "orgao": "ESURB"},
+        {"titulo": "ESURB – Empresa Municipal de Serviços", "tipo": "contrato", "numero": null, "ano": null, "orgao": "ESURB"},
+        {"titulo": "- RETIFICAÇÃO DE EDITAL DE DISPENSA", "tipo": "errata", "numero": null, "ano": null, "orgao": "Câmara Municipal"}
+      ]
+    },
+    {
+      "arquivo": "diario-oficial-eletronico-28112026.txt",
+      "pagina": 2,
+      "atos": [
+        {"titulo": "EXTRATO – 4º TERMO DE ADITAMENTO", "tipo": "aditivo", "numero": "5", "ano": 2024, "orgao": "PREVMOC"},
+        {"titulo": "EXTRATO DE DECISÃO Nº 141/2026", "tipo": "decisao", "numero": "141", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO Nº 142/2026 – DECISÃO", "tipo": "decisao", "numero": "142", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE DECISÃO Nº 143/2026", "tipo": "decisao", "numero": "143", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DE CONTRATO", "tipo": "contrato", "numero": "1136", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "PORTARIA/SMSI n° 10, de 27 de novembro de", "tipo": "portaria", "numero": "10", "ano": 2026, "orgao": "Prefeitura Municipal"},
+        {"titulo": "EXTRATO DO SEGUNDO TERMO DE ADITAMENTO", "tipo": "aditivo", "numero": null, "ano": null, "orgao": "Prefeitura Municipal"},
+        {"titulo": "PORTARIA/SMDS Nº 12, DE 26 DE NOVEMBRO", "tipo": "portaria", "numero": "12", "ano": 2026, "orgao": "Prefeitura Municipal"}
+      ]
+    }
+  ]
+}

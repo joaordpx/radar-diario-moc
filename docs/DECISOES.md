@@ -82,3 +82,23 @@ Registro das decisões do projeto e do porquê de cada uma. Formato curto: conte
 - **Decisão:** heurística por palavra (`qualidade.py`) marca a página como ilegível se mais de 5% das palavras forem suspeitas. O limiar veio da distribuição real, que é bimodal: 154 páginas < 1%, nenhuma entre 1% e 10%, 31 páginas ≥ 10%.
 - **Próximo passo (a decidir):** OCR (Tesseract, `por`) só nas páginas marcadas, ou reconstruir o mapeamento das fontes. Sem isso, essas páginas não entram na busca.
 - **Limitação:** a heurística mede a página, não o trecho; e um embaralhamento só com letras (sem símbolos) pode escapar.
+
+## D013 — Separar atos por regras sobre o título, não por modelo
+
+- **Contexto:** cada ato começa com um título que diz o tipo (`DECRETO`, `EXTRATO DE CONTRATO`, `Aviso de Licitação`…), muitas vezes logo abaixo de um cabeçalho de órgão (`PREFEITURA MUNICIPAL DE / MONTES CLAROS – MG`, `MCTRANS`, `Município de Montes Claros – MG / Procuradoria-Geral`). Nem todo título está em negrito: `Extrato de Ratificação nº. 1157/2026` e `Decreto nº 5419, 09 de novembro de 2026` vêm em texto normal.
+- **Decisão:** módulo `radar.segmentacao` com regras:
+  - título em negrito vale por prefixo (`EXTRATO…`, `PORTARIA…`); título sem negrito só com padrão estrito (`Decreto nº N, DD de mês de AAAA` na linha inteira), porque o corpo dos atos cita outros atos (`…constituída pela Portaria nº 044/2026…`);
+  - um título só abre ato novo fora do cabeçalho do ato anterior (título em várias linhas);
+  - as linhas de órgão logo acima do título entram no ato; cabeçalho de órgão sem título embaixo não abre ato (o `MCTRANS` se repete no topo das páginas de lista);
+  - palavra solta em negrito no meio do texto justificado (`## PREGÃO`) não é título, salvo `DECRETO`, `HOMOLOGAÇÃO` etc., que aparecem sozinhos de verdade;
+  - o sumário e o quadro de expediente da página 1 saem antes, porque o quadro cai no meio do primeiro ato.
+- **tipo** sai do título, numa taxonomia de 17 valores (`decreto`, `portaria`, `lei`, `resolucao`, `contrato`, `aditivo`, `ata_registro_precos`, `ratificacao`, `licitacao`, `resultado_licitacao`, `decisao`, `notificacao`, `edital`, `termo`, `extrato`, `errata`, `outro`). Nomeação não é tipo: aparece dentro de decretos e portarias e se acha pela busca.
+- **número e ano:** primeiro número identificador do bloco de título (`EXTRATO 244/2026`, `Nº 1157/2026`, `LEI 6.049, DE … DE 2026`).
+- **órgão:** a entidade que publica (Prefeitura, Câmara, MCTRANS, PREVMOC, ESURB), tirada do cabeçalho; ato sem cabeçalho herda o órgão do ato anterior. Secretarias não são separadas: o nome delas está no corpo, sem posição fixa.
+- **Alternativas:** classificador treinado ou LLM (planejado para a classificação temática, não para achar fronteiras: precisaria de rótulos que não existem); separar só por negrito (perderia os títulos em texto normal).
+
+## D014 — Medir a separação numa amostra anotada à mão, antes e depois do ajuste
+
+- **Decisão:** `avaliacao/segmentacao/rotulos.json` guarda 12 páginas sorteadas (uma por edição, 12 edições, semente 2026) com os atos anotados lendo o texto extraído; `python -m radar.segmentacao.avaliacao` compara.
+- **Honestidade da medida:** a primeira medição foi feita antes de qualquer ajuste guiado pela amostra. Depois corrigi regras que ela apontou (número em linha sem negrito abaixo do título, `LEI 6.049` sem "nº", portaria sem negrito, `EXTRATO DE RETIFICAÇÃO` → errata). O segundo número é otimista, porque a amostra que mediu também guiou a correção. Os dois estão no README.
+- **Critério de ato:** uma publicação, do título à assinatura. Itens dentro de uma publicação (vários termos de execução cultural num mesmo extrato) não contam como atos separados — o segmentador às vezes os separa, e isso conta como erro.
