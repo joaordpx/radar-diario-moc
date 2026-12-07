@@ -1,6 +1,7 @@
 """Linha de comando ``radar``.
 
 radar migrar                     aplica as migrações pendentes
+radar carregar                   separa as edições extraídas em atos e grava no banco
 """
 
 from __future__ import annotations
@@ -9,7 +10,10 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
+from radar import config
+from radar.carga import carregar
 from radar.db import conectar
 from radar.db.migracoes import migrar
 
@@ -23,11 +27,35 @@ def _migrar(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _carregar(args: argparse.Namespace) -> int:
+    pasta = args.pasta or config.diretorio_dados() / "extraido"
+    manifesto = config.diretorio_dados() / "raw" / "manifesto.jsonl"
+    with conectar() as conexao:
+        r = carregar(conexao, pasta, manifesto)
+        total_edicoes, total_atos = conexao.execute(
+            "SELECT (SELECT count(*) FROM edicoes), (SELECT count(*) FROM atos)"
+        ).fetchone() or (0, 0)
+    print(
+        f"carregadas: {len(r.carregadas)} edições ({r.atos} atos) · "
+        f"sem mudança: {len(r.sem_mudanca)} · falhas: {len(r.falhas)}"
+    )
+    for nome, erro in r.falhas:
+        print(f"  falhou {nome}: {erro}")
+    for nome in r.sem_atos:
+        print(f"  aviso {nome}: nenhum ato encontrado")
+    print(f"no banco: {total_edicoes} edições, {total_atos} atos")
+    return 1 if r.falhas else 0
+
+
 def montar_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="radar", description="Radar do Diário Oficial")
     sub = parser.add_subparsers(dest="comando", required=True)
     p = sub.add_parser("migrar", help="aplica as migrações pendentes")
     p.set_defaults(func=_migrar)
+
+    p = sub.add_parser("carregar", help="separa as edições extraídas em atos e grava no banco")
+    p.add_argument("--pasta", type=Path, help="padrão: <dados>/extraido")
+    p.set_defaults(func=_carregar)
     return parser
 
 
